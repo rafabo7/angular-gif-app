@@ -6,12 +6,12 @@ export class GifMapper {
     return {
       id: giphyItem.id,
       title: giphyItem.title,
-      url: giphyItem.url
+      url: giphyItem.images.original.url
     }
   }
 
-  static giphyResponseMapper( giphyResponse: GiphyItem[]): Gif[] {
-    return giphyResponse.map( this.giphyItemMapper )
+  static giphyResponseMapper(giphyResponse: GiphyItem[]): Gif[] {
+    return giphyResponse.map(this.giphyItemMapper)
   }
 
 
