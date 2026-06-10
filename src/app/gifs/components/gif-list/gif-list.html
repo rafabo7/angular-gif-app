@@ -1,8 +1,8 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
 
-  @for (img of imgs(); track img) {
+  @for (gif of gifs(); track gif.id) {
 
-    <gif-list-item [url]="img" />
+    <gif-list-item [url]="gif.url" />
   }
 
 
