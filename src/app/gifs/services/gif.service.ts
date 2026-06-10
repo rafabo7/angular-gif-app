@@ -4,6 +4,7 @@ import { environment } from '@env/environment';
 import type { GiphyResponse } from '../interfaces/giphy.interface';
 import { Gif } from '../interfaces/gif.interface';
 import { GifMapper } from '../mapper/gif.mapper';
+import { map, tap } from 'rxjs';
 
 @Injectable({providedIn: 'root'})
 export class GifService {
@@ -28,6 +29,25 @@ export class GifService {
       console.log({gifs});
 
     } )
+  }
+
+
+// RXJS (Reactive Extension for Javascript) is a common practice when working with http in Angular
+// It allows to perform async data and event in a declarative way
+// In this example, pipe() operator allow us concatenate multiple operations with the response data,
+// This functions separated by comas are executed sequentially, and each one gets the prior returned value as argument.
+// The most common ones are map, filter (similar to js), switchMap, mergeMap and debounceTime
+  searchGifs(query: string) {
+     return this.http.get<GiphyResponse>(`${environment.giphyUrl}/gifs/search`, {
+      params: {
+        api_key: environment.giphyApiKey,
+        q: query,
+        limit: 20
+      }
+    }).pipe(
+      map( res => GifMapper.giphyResponseMapper(res.data) ),
+      // TODO history
+    )
   }
 
 }
