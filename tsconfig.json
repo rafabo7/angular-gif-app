@@ -3,10 +3,9 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
+    // "baseUrl": ".",
     "paths": {
-      "@env/*": ["src/environments/*"]
+      "@env/*": ["./src/environments/*"]
     },
     "strict": true,
     "noImplicitOverride": true,
