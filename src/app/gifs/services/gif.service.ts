@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { environment } from '@env/environment';
 import type { GiphyResponse } from '../interfaces/giphy.interface';
 import { Gif } from '../interfaces/gif.interface';
@@ -16,6 +16,9 @@ export class GifService {
 
   private http = inject(HttpClient)
   trendingGif = signal<Gif[]>([])
+
+  searchHistory = signal<Record<string, Gif[]>>({})
+  historyKeys = computed( () => Object.keys(this.searchHistory()) )
 
   loadTrendingGif() {
     this.http.get<GiphyResponse>(`${environment.giphyUrl}/gifs/trending`, {
@@ -47,6 +50,12 @@ export class GifService {
     }).pipe(
       map( res => GifMapper.giphyResponseMapper(res.data) ),
       // TODO history
+      tap( items => {
+        this.searchHistory.update( current => ({
+          ...current,
+          [query.toLowerCase()]: items
+        }) )
+      } )
     )
   }
 

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from "@angular/router";
+import { GifService } from '../../../services/gif.service';
 
 interface MenuOption {
   label: string
@@ -31,6 +32,9 @@ export class GifSideMenuOptions {
       icon: 'fa-solid fa-magnifying-glass'
     }
   ]
+
+  gifService = inject(GifService)
+
 
 
 }
