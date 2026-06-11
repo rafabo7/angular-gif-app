@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { environment } from '@env/environment';
 import type { GiphyResponse } from '../interfaces/giphy.interface';
 import { Gif } from '../interfaces/gif.interface';
@@ -17,7 +17,7 @@ export class GifService {
   private http = inject(HttpClient)
   trendingGif = signal<Gif[]>([])
 
-  searchHistory = signal<Record<string, Gif[]>>({})
+  searchHistory = signal<Record<string, Gif[]>>(this.loadHistoryFromLocalStorage())
   historyKeys = computed( () => Object.keys(this.searchHistory()) )
 
   loadTrendingGif() {
@@ -57,6 +57,19 @@ export class GifService {
         }) )
       } )
     )
+  }
+
+  getHistoryGif(query: string): Gif[] {
+    return this.searchHistory()[query] ?? []
+  }
+
+  saveHistoryToLocalStorage = effect( () => {
+    localStorage.setItem('history', JSON.stringify(this.searchHistory()))
+  })
+
+  loadHistoryFromLocalStorage() {
+    const history = localStorage.getItem('history') ?? '{}'
+    return history ? JSON.parse(history) : {}
   }
 
 }
