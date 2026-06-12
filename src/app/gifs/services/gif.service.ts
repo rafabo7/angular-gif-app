@@ -20,6 +20,19 @@ export class GifService {
   searchHistory = signal<Record<string, Gif[]>>(this.loadHistoryFromLocalStorage())
   historyKeys = computed( () => Object.keys(this.searchHistory()) )
 
+  gifGroupMasonry = computed<Gif[][]>( () => {
+    const groups = []
+    for( let i = 0; i < this.trendingGif().length; i+=3 ) {
+      groups.push( this.trendingGif().slice(i, i+3) )
+    }
+    console.log({groups});
+
+
+    return groups
+
+
+  } )
+
   loadTrendingGif() {
     this.http.get<GiphyResponse>(`${environment.giphyUrl}/gifs/trending`, {
       params: {
