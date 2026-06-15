@@ -17,7 +17,6 @@ export default class SearchPage {
 
   onSearch(query: string) {
     this.gifService.searchGifs(query).subscribe( res => {
-      console.log(res);
       this.gifs.set( res )
 
     } )
