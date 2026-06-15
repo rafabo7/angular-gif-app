@@ -1,33 +1,51 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, viewChild } from '@angular/core';
 import { GifList } from "../../components/gif-list/gif-list";
 import { GifService } from '../../services/gif.service';
+import { ScrollStateService } from '../../services/scroll-state.service';
 
-const imageUrls: string[] = [
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-1.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-2.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-3.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-4.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-5.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-6.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-7.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-8.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-9.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-10.jpg",
-    "https://flowbite.s3.amazonaws.com/docs/gallery/square/image-11.jpg"
-];
+
 
 @Component({
   selector: 'app-trending-page',
-  imports: [GifList],
+  imports: [],
   templateUrl: './trending-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class TrendingPage {
-
-  imageUrls = imageUrls
+export default class TrendingPage implements AfterViewInit, OnDestroy {
 
   gifService = inject(GifService)
+  scrollStateService = inject(ScrollStateService)
+
+  // viewChild() and viewChildren() saves references to DOM elements
+  scrollDivRef = viewChild<ElementRef<HTMLDivElement>>('groupDiv')
+
+  ngAfterViewInit(): void {
+    const scrollDiv = this.scrollDivRef()?.nativeElement
+    if ( !scrollDiv ) return
+    scrollDiv.scrollTop = this.scrollStateService.getScrollState()
+  }
+
+  ngOnDestroy(): void {
+    const scrollDiv = this.scrollDivRef()?.nativeElement
+    if ( !scrollDiv ) return
+    this.scrollStateService.setScrollState(scrollDiv.scrollTop)
+  }
+
+  onScroll(event: Event){
+    const scrollDiv = this.scrollDivRef()?.nativeElement
+
+    if ( !scrollDiv ) return
+
+    const { scrollTop, scrollHeight, clientHeight } = scrollDiv
+
+    const isAtBottom = scrollTop + clientHeight + 300 >= scrollHeight
+
+    if ( isAtBottom ) {
+      this.gifService.loadTrendingGif()
+    }
+
+
+  }
 
 
 }
